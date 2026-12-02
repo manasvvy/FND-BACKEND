@@ -1,84 +1,52 @@
+# Fake News Detection — Backend
 
-The architecture separates data preparation, modeling, and inference to ensure modularity and reproducibility. Deployment considerations were incorporated early in the design.
+A Flask API for classifying submitted news text as **FAKE** or **REAL**. The service loads a trained Logistic Regression model and TF-IDF vectorizer, returns class probabilities and confidence, and adds basic text analysis such as word count, sentiment, and readability.
 
----
+This repository is the backend for the companion [FND-FRONTEND](https://github.com/manasvvy/FND-FRONTEND) project. Model predictions are estimates from the project dataset and should not be treated as definitive fact-checking.
 
-## Data Processing Pipeline
+## API
 
-The preprocessing pipeline was designed to be modular and reproducible:
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/` | Check that the API is running |
+| `GET` | `/api/health` | Health check |
+| `POST` | `/api/analyze` | Analyze news text |
 
-- Text cleaning and normalization  
-- Tokenization and lemmatization  
-- TF-IDF vectorization  
-- Sentiment-based feature augmentation  
-- Class imbalance handling using SMOTE  
+Example request:
 
-Each stage was evaluated independently to understand its contribution to model performance and error behavior.
+```bash
+curl -X POST http://localhost:5000/api/analyze \
+  -H "Content-Type: application/json" \
+  -d '{"text":"Paste the news article text here."}'
+```
 
----
+The response includes the prediction, confidence, real/fake probabilities, timestamp, and text-analysis fields. Empty text is rejected.
 
-## Models Implemented
+## Requirements and local setup
 
-The following models were trained and evaluated using consistent metrics:
+Use Python 3 and install the pinned dependencies:
 
-- Naive Bayes  
-- Support Vector Machine (SVM)  
-- Logistic Regression  
-- K-Nearest Neighbors (KNN)  
-- Feedforward Neural Network  
-- LSTM (Long Short-Term Memory)  
+```bash
+python -m venv .venv
+# macOS/Linux
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+python api.py
+```
 
-Model selection was based on:
-- accuracy,
-- qualitative error patterns,
-- ability to capture contextual dependencies in text.
+The API listens on port `5000` by default. The API module loads `logreg_model.pkl` and `tfidf_vectorizer.pkl` from the working directory. Ensure these compatible model artifacts are present before starting the service; the repository also contains artifacts for other evaluated models.
 
----
+## Model artifacts
 
-## Results
+The repository includes trained model/vectorizer files, including Logistic Regression, Naive Bayes, SVM, KNN, neural-network, and LSTM artifacts. Pickle/joblib and Keras artifacts should only be loaded from trusted sources and may depend on compatible package versions.
 
-- The LSTM model achieved **89.89% accuracy**, outperforming traditional machine learning baselines.
-- Sequence-based modeling reduced misclassification caused by isolated keyword patterns.
-- Traditional models remained competitive in speed and interpretability, highlighting practical trade-offs between performance and complexity.
+The project reports **89.89% accuracy** for its LSTM evaluation. Evaluation results depend on the dataset and methodology and are not a guarantee of real-world performance.
 
----
+## Notes
 
-## Deployment
+The Flask app enables permissive CORS for development. Restrict allowed origins and disable debug mode before deploying to a public or production environment. Do not send sensitive information to a demo deployment.
 
-The selected model was deployed using a **Flask-based backend** that:
+## License
 
-- accepts raw news text as input,
-- performs real-time preprocessing,
-- returns predictions with confidence scores.
-
-The deployment layer was designed to mirror production inference flows rather than a research-only setup.
-
----
-
-## Key Learnings
-
-- Contextual sequence modeling significantly improves performance for language-based classification tasks.
-- End-to-end pipelines matter as much as model choice.
-- Deployment constraints should influence model selection early, not as an afterthought.
-
----
-
-## Tech Stack
-
-- **Language:** Python  
-- **ML / DL:** TensorFlow, Keras, Scikit-learn  
-- **NLP:** NLTK  
-- **Data:** Pandas, NumPy  
-- **Backend:** Flask  
-
----
-
-## Project Status
-
-Completed
-
----
-
-## Final Note
-
-This project prioritizes system design, evaluation rigor, and deployment realism over model novelty, reflecting how machine learning systems are built and assessed in real-world environments.
+No license has been specified. Contact the repository owner before reuse or redistribution.
